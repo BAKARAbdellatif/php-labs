@@ -1,989 +1,1042 @@
-# TP N°1 — CRUD PHP sans base de données
-**Gestion de données avec JSON & XML · Arrays & POO**
+# TP M107 Partie 2 Chapitre 1
 
-> **Module M107** · Développer des sites web dynamiques · Partie 2  
-> **Niveau :** 1ère année · **Prérequis :** Ch1 + Ch2 + Ch3  
-> **Outils :** PHP 8, Bootstrap 5, JSON, XML — pas de JavaScript, pas de BDD
+Abdellatif BAKAR · décembre 2026
 
----
+## Présentation
 
-## Objectifs du TP
+Dans ce TP, tu crées 5 petits sites en PHP. Chaque site gère une liste : ajouter, afficher, modifier, supprimer.
 
-- Implémenter un CRUD complet sans base de données
-- Maîtriser la lecture/écriture de fichiers JSON et XML en PHP
-- Comparer l'approche procédurale (arrays) et orientée objet (POO)
-- Utiliser `__DIR__` pour les chemins absolus portables
-- Utiliser les fonctionnalités PHP 8 : `match`, `fn()=>`, `??`, `?->`
+| Exercice     | Projet                                  | Ce que tu pratiques                                                            | Durée  |
+| ------------ | --------------------------------------- | ------------------------------------------------------------------------------ | ------ |
+| 1 (tutoriel) | `souk` : les produits d’une boutique    | variables, tableaux, `if`, `foreach`, GET, POST, redirections, session, cookie | 4 h    |
+| 2            | `kitab` : les livres d’une bibliothèque | `match`                                                                        | 1 h 30 |
+| 3            | `notes` : les notes du groupe           | `switch`                                                                       | 1 h 30 |
+| 4            | `salon` : les rendez-vous d’un salon    | `for`, `while`, `do-while`, `foreach`, `break`, `continue`                     | 2 h 30 |
+| 5            | `annuaire` : les stagiaires du groupe   | redirections, session, cookies                                                 | 2 h 30 |
 
----
+### Ce qu’il te faut
 
-## Structure du TP
+- **XAMPP**. Démarre **Apache** dans le panneau XAMPP.
+- **VS Code** pour écrire le code.
+- Un navigateur. Tes pages s’ouvrent avec `http://localhost/nom-du-projet/`.
 
-| Document     | Contenu                          | Stockage | Approche    |
-|--------------|----------------------------------|----------|-------------|
-| Exercice 1   | Tutoriel guidé — Gestion d'étudiants | JSON | Arrays      |
-| Exercice 2   | Tutoriel guidé — Gestion d'étudiants | JSON | POO         |
-| Exercice 3   | Bibliothèque de livres           | XML      | Arrays + POO |
-| Exercice 4   | Catalogue de produits            | JSON     | Arrays + POO |
-| Exercice 5   | Répertoire de contacts           | XML      | Arrays + POO |
-| Exercice 6   | Agenda de tâches (To-Do)         | JSON     | Arrays + POO |
-| Exercice 7   | Gestion de notes de cours        | XML      | Arrays + POO |
+### Où vont les données ?
 
----
+On n’a pas encore de base de données. Les données vont dans la **session**. La session est une mémoire sur le serveur. Elle dure tant que le navigateur reste ouvert.
 
-## Exercice 1 — Tutoriel : Gestion d'étudiants avec Arrays et JSON
+Chaque liste est un tableau dans `$_SESSION`. Chaque case du tableau est une ligne de ta liste.
 
-> **Format tutoriel · Durée estimée : 2h · Stockage : JSON**
+### Les fichiers de chaque projet
 
-### Contexte
+| Fichier         | Son rôle                                    |
+| --------------- | ------------------------------------------- |
+| `entete.php`    | le haut de chaque page, avec Bootstrap      |
+| `pied.php`      | le bas de chaque page                       |
+| `index.php`     | la liste                                    |
+| `ajouter.php`   | le formulaire pour ajouter                  |
+| `modifier.php`  | le formulaire pour modifier                 |
+| `supprimer.php` | supprime une ligne, puis revient à la liste |
 
-Vous allez construire pas à pas une mini-application web permettant de gérer une liste d'étudiants. Les données sont stockées dans un fichier **etudiants.json**. Chaque étape ajoute une fonctionnalité au projet. À la fin, vous disposerez d'un CRUD complet (Create, Read, Update, Delete) sans base de données.
+### Les règles du TP
 
-> ⚠️ **Prérequis :** avoir compris Ch1 (types, boucles, formulaires GET/POST) et Ch2 (fichiers JSON). Pas de JavaScript — tout se passe côté serveur PHP.
+- Écris le code toi-même. Ne copie-colle pas.
+- Teste après chaque étape.
+- Lis les erreurs de PHP. Elles donnent le fichier et la ligne.
+- Reproduis l’affichage montré à la fin de chaque exercice : mêmes colonnes, mêmes couleurs.
 
-### Structure du projet
+## Exercice 1 (tutoriel) : le Souk Rahma
 
-```
-crud_arrays/
-├── etudiants.json      ← fichier de données
-├── index.php           ← liste + navigation
-├── ajouter.php         ← formulaire + traitement ajout
-├── modifier.php        ← formulaire pré-rempli + traitement
-├── supprimer.php       ← traitement suppression (GET)
-└── rechercher.php      ← formulaire de recherche (GET)
-```
+**Exercice** : Crée le site d’une boutique. Il ajoute, affiche, modifie et supprime des produits.
 
-### Fichier de départ : etudiants.json
+**Tu as** : un produit a un nom, un prix en DH et une quantité.
 
-Créez ce fichier à la racine du projet. Il servira de base de données :
+**Résultat** : la liste des produits en couleurs. Regarde l’affichage à reproduire à la fin de l’exercice.
 
-```json
-[
-  { "id": 1, "nom": "Alami",   "prenom": "Youssef", "note": 15.5, "filiere": "Informatique" },
-  { "id": 2, "nom": "Benali",  "prenom": "Sara",    "note": 12.0, "filiere": "Réseau" },
-  { "id": 3, "nom": "Chraibi", "prenom": "Karim",   "note": 8.5,  "filiere": "Informatique" }
-]
-```
+### Partie 1 : Crée le projet
 
----
+1. Ouvre le panneau **XAMPP Control Panel**. Clique **Start** sur la ligne **Apache**.
+2. Ouvre le dossier `C:\xampp\htdocs`. Crée un dossier `souk` dedans.
+3. Ouvre le dossier `souk` dans VS Code : **File > Open Folder**.
 
-### Étape 1 — Lire et afficher la liste (Read)
-
-**Fichier : `index.php`**  
-**Objectif :** lire le fichier JSON, décoder les données et afficher la liste dans un tableau Bootstrap.
+Crée `entete.php`. C’est le haut de toutes les pages :
 
 ```php
-<?php
-$fichier = __DIR__ . "/etudiants.json";
-
-// Lecture du fichier JSON
-function lireDonnees(string $fichier): array {
-    if (!file_exists($fichier)) return [];
-    $json = file_get_contents($fichier);
-    return json_decode($json, true) ?? [];
-}
-
-$etudiants = lireDonnees($fichier);
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Gestion Étudiants</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <meta charset="utf-8">
+    <title>Souk Rahma</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
 </head>
-<body class="bg-light">
-<div class="container mt-4">
-  <h1 class="mb-3">Liste des étudiants</h1>
-  <a href="ajouter.php" class="btn btn-success mb-3">+ Ajouter</a>
-  <table class="table table-bordered table-hover">
+<body class="container py-4">
+    <h1 class="mb-4">Souk Rahma</h1>
+```
+
+Crée `pied.php`. C’est le bas de toutes les pages :
+
+```php
+</body>
+</html>
+```
+
+La ligne `<link ...>` charge **Bootstrap** (un style tout prêt pour les pages). Les mots comme `btn btn-primary` ou `table-danger` viennent de Bootstrap.
+
+### Partie 2 : Affiche la liste
+
+Crée `index.php` :
+
+```php
+<?php
+session_start();
+
+// La liste des produits est gardée dans la session.
+if (!isset($_SESSION["produits"])) {
+    $_SESSION["produits"] = [];
+}
+$produits = $_SESSION["produits"];
+
+// Le prénom du vendeur est gardé dans un cookie.
+$vendeur = $_COOKIE["vendeur"] ?? "";
+
+// Le message envoyé après une action.
+$message = $_GET["message"] ?? "";
+
+// La valeur de tout le stock.
+$total = 0;
+foreach ($produits as $produit) {
+    $total = $total + $produit["prix"] * $produit["quantite"];
+}
+
+require "entete.php";
+?>
+
+<?php if ($vendeur === ""): ?>
+    <form action="vendeur.php" method="post" class="mb-3">
+        <input name="vendeur" placeholder="Ton prénom">
+        <button class="btn btn-secondary btn-sm">Retenir</button>
+    </form>
+<?php else: ?>
+    <p>Bonjour <?= htmlspecialchars($vendeur) ?> ! <a href="vendeur.php?oublier=1">Ce n'est pas moi</a></p>
+<?php endif; ?>
+
+<?php if ($message === "ajoute"): ?>
+    <div class="alert alert-success">Produit ajouté.</div>
+<?php elseif ($message === "modifie"): ?>
+    <div class="alert alert-info">Produit modifié.</div>
+<?php elseif ($message === "supprime"): ?>
+    <div class="alert alert-danger">Produit supprimé.</div>
+<?php endif; ?>
+
+<a href="ajouter.php" class="btn btn-primary mb-3">Ajouter un produit</a>
+
+<table class="table table-bordered">
     <thead class="table-dark">
-      <tr><th>ID</th><th>Nom</th><th>Prénom</th><th>Note</th><th>Filière</th><th>Actions</th></tr>
+        <tr>
+            <th>N°</th>
+            <th>Nom</th>
+            <th>Prix</th>
+            <th>Quantité</th>
+            <th>État</th>
+            <th>Actions</th>
+        </tr>
     </thead>
     <tbody>
-      <?php foreach ($etudiants as $e): ?>
-      <tr class="<?= $e['note'] < 10 ? 'table-danger' : '' ?>">
-        <td><?= htmlspecialchars($e['id']) ?></td>
-        <td><?= htmlspecialchars($e['nom']) ?></td>
-        <td><?= htmlspecialchars($e['prenom']) ?></td>
-        <td><?= $e['note'] ?>/20
-          <?php
-          // PHP 8 : match pour la mention
-          $mention = match(true) {
-            $e['note'] >= 16 => '<span class="badge bg-success">Très bien</span>',
-            $e['note'] >= 14 => '<span class="badge bg-primary">Bien</span>',
-            $e['note'] >= 12 => '<span class="badge bg-info text-dark">Assez bien</span>',
-            $e['note'] >= 10 => '<span class="badge bg-warning text-dark">Passable</span>',
-            default          => '<span class="badge bg-danger">Insuffisant</span>',
-          };
-          echo $mention;
-          ?>
-        </td>
-        <td><?= htmlspecialchars($e['filiere']) ?></td>
-        <td>
-          <a href="modifier.php?id=<?= $e['id'] ?>" class="btn btn-warning btn-sm">Modifier</a>
-          <a href="supprimer.php?id=<?= $e['id'] ?>" class="btn btn-danger btn-sm"
-             onclick="return confirm('Supprimer ?')">Supprimer</a>
-        </td>
-      </tr>
-      <?php endforeach; ?>
+        <?php foreach ($produits as $id => $produit): ?>
+            <?php if ($produit["quantite"] === 0): ?>
+                <tr class="table-danger">
+            <?php elseif ($produit["quantite"] < 5): ?>
+                <tr class="table-warning">
+            <?php else: ?>
+                <tr>
+            <?php endif; ?>
+                <td><?= $id ?></td>
+                <td><?= htmlspecialchars($produit["nom"]) ?></td>
+                <td><?= $produit["prix"] ?> DH</td>
+                <td><?= $produit["quantite"] ?></td>
+                <td>
+                    <?php if ($produit["quantite"] === 0): ?>
+                        <span class="badge bg-danger">Épuisé</span>
+                    <?php elseif ($produit["quantite"] < 5): ?>
+                        <span class="badge bg-warning text-dark">Bientôt fini</span>
+                    <?php else: ?>
+                        <span class="badge bg-success">En stock</span>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <a href="modifier.php?id=<?= $id ?>" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    <a href="supprimer.php?id=<?= $id ?>" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                </td>
+            </tr>
+        <?php endforeach; ?>
     </tbody>
-  </table>
-</div>
-</body></html>
-```
-
-> 💡 **Points clés :** `file_get_contents()` + `json_decode()` pour lire · `htmlspecialchars()` obligatoire pour afficher · `match` (PHP 8) pour la mention.
-
----
-
-### Étape 2 — Ajouter un étudiant (Create)
-
-**Fichier : `ajouter.php`**  
-**Objectif :** afficher un formulaire POST, valider les données, générer un ID unique et sauvegarder.
-
-```php
-<?php
-$fichier = __DIR__ . "/etudiants.json";
-
-function lireDonnees(string $f): array {
-    if (!file_exists($f)) return [];
-    return json_decode(file_get_contents($f), true) ?? [];
-}
-
-function sauvegarder(string $f, array $data): void {
-    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    file_put_contents($f, $json);
-    error_log("Données sauvegardées : " . count($data) . " entrées");
-}
-
-$erreurs = [];
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $nom     = trim($_POST["nom"]     ?? "");
-    $prenom  = trim($_POST["prenom"]  ?? "");
-    $note    = $_POST["note"]          ?? "";
-    $filiere = trim($_POST["filiere"] ?? "");
-
-    // Validation
-    if (empty($nom))    $erreurs[] = "Le nom est obligatoire.";
-    if (empty($prenom)) $erreurs[] = "Le prénom est obligatoire.";
-    if (!is_numeric($note) || $note < 0 || $note > 20)
-        $erreurs[] = "La note doit être entre 0 et 20.";
-    if (empty($filiere)) $erreurs[] = "La filière est obligatoire.";
-
-    if (empty($erreurs)) {
-        $etudiants = lireDonnees($fichier);
-        // Générer un ID unique
-        $maxId = empty($etudiants) ? 0 : max(array_column($etudiants, "id"));
-        $etudiants[] = [
-            "id"      => $maxId + 1,
-            "nom"     => $nom,
-            "prenom"  => $prenom,
-            "note"    => (float)$note,
-            "filiere" => $filiere,
-        ];
-        sauvegarder($fichier, $etudiants);
-        header("Location: index.php");
-        exit;
-    }
-}
-?>
-<!-- HTML : formulaire Bootstrap -->
-<form method="post" action="ajouter.php">
-  <?php foreach ($erreurs as $e): ?>
-    <div class="alert alert-danger"><?= htmlspecialchars($e) ?></div>
-  <?php endforeach; ?>
-  <div class="mb-3"><label>Nom</label>
-    <input name="nom" class="form-control" value="<?= htmlspecialchars($_POST['nom'] ?? '') ?>"></div>
-  <div class="mb-3"><label>Prénom</label>
-    <input name="prenom" class="form-control"></div>
-  <div class="mb-3"><label>Note /20</label>
-    <input name="note" type="number" step="0.5" min="0" max="20" class="form-control"></div>
-  <div class="mb-3"><label>Filière</label>
-    <select name="filiere" class="form-select">
-      <option>Informatique</option>
-      <option>Réseau</option>
-      <option>Développement Digital</option>
-    </select></div>
-  <button type="submit" class="btn btn-success">Ajouter</button>
-  <a href="index.php" class="btn btn-secondary">Annuler</a>
-</form>
-```
-
-> 💡 **Points clés :** `json_encode()` avec `JSON_PRETTY_PRINT` + `JSON_UNESCAPED_UNICODE` · `array_column()` pour extraire les IDs · validation côté serveur obligatoire.
-
----
-
-### Étape 3 — Modifier un étudiant (Update)
-
-**Fichier : `modifier.php`**  
-**Objectif :** récupérer l'étudiant par son ID (GET), pré-remplir le formulaire, puis sauvegarder les modifications.
-
-```php
-<?php
-$fichier   = __DIR__ . "/etudiants.json";
-$id        = (int)($_GET["id"] ?? 0);
-$etudiants = json_decode(file_get_contents($fichier), true) ?? [];
-
-// Trouver l'étudiant par son ID
-$index = null;
-foreach ($etudiants as $i => $e) {
-    if ($e["id"] === $id) { $index = $i; break; }
-}
-
-if ($index === null) {
-    error_log("Étudiant ID=$id non trouvé");
-    header("Location: index.php");
-    exit;
-}
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $etudiants[$index]["nom"]     = trim($_POST["nom"]);
-    $etudiants[$index]["prenom"]  = trim($_POST["prenom"]);
-    $etudiants[$index]["note"]    = (float)$_POST["note"];
-    $etudiants[$index]["filiere"] = trim($_POST["filiere"]);
-    file_put_contents($fichier,
-        json_encode($etudiants, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    error_log("Étudiant ID=$id mis à jour");
-    header("Location: index.php");
-    exit;
-}
-
-$e = $etudiants[$index]; // étudiant à modifier
-?>
-<form method="post" action="modifier.php?id=<?= $id ?>">
-  <input name="nom"    class="form-control" value="<?= htmlspecialchars($e['nom']) ?>">
-  <input name="prenom" class="form-control" value="<?= htmlspecialchars($e['prenom']) ?>">
-  <input name="note"   class="form-control" type="number" step="0.5"
-         value="<?= $e['note'] ?>">
-  <button class="btn btn-warning mt-2">Enregistrer</button>
-</form>
-```
-
----
-
-### Étape 4 — Supprimer un étudiant (Delete)
-
-**Fichier : `supprimer.php`**  
-**Objectif :** filtrer le tableau pour exclure l'étudiant ciblé, puis réécrire le fichier.
-
-```php
-<?php
-$fichier   = __DIR__ . "/etudiants.json";
-$id        = (int)($_GET["id"] ?? 0);
-$etudiants = json_decode(file_get_contents($fichier), true) ?? [];
-
-// PHP 7.4 : arrow function + array_filter
-$nouveaux = array_values(
-    array_filter($etudiants, fn($e) => $e["id"] !== $id)
-);
-
-file_put_contents($fichier,
-    json_encode($nouveaux, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-
-error_log("Étudiant ID=$id supprimé");
-header("Location: index.php");
-exit;
-```
-
-> 💡 **Points clés :** `array_filter()` + `fn()=>` (PHP 7.4 arrow function) · `array_values()` pour ré-indexer · `header()` + `exit()` pour la redirection.
-
----
-
-### Étape 5 — Rechercher un étudiant (Search)
-
-**Fichier : `rechercher.php`**  
-**Objectif :** filtrer la liste par nom ou filière via un formulaire GET.
-
-```php
-<?php
-$fichier    = __DIR__ . "/etudiants.json";
-$etudiants  = json_decode(file_get_contents($fichier), true) ?? [];
-$recherche  = trim($_GET["q"] ?? "");
-$filiere    = trim($_GET["filiere"] ?? "");
-
-// Filtrage combiné
-$resultats = array_filter($etudiants, function($e) use ($recherche, $filiere) {
-    $matchNom     = empty($recherche) ||
-        mb_stripos($e["nom"],    $recherche) !== false ||
-        mb_stripos($e["prenom"], $recherche) !== false;
-    $matchFiliere = empty($filiere) || $e["filiere"] === $filiere;
-    return $matchNom && $matchFiliere;
-});
-
-// Tri par note décroissante
-usort($resultats, fn($a, $b) => $b["note"] <=> $a["note"]);
-?>
-<form method="get" action="rechercher.php" class="row g-2 mb-3">
-  <div class="col"><input name="q" class="form-control"
-    placeholder="Nom ou prénom..." value="<?= htmlspecialchars($recherche) ?>"></div>
-  <div class="col"><select name="filiere" class="form-select">
-    <option value="">Toutes les filières</option>
-    <option value="Informatique" <?= $filiere==="Informatique"?"selected":"" ?>>Informatique</option>
-    <option value="Réseau"       <?= $filiere==="Réseau"?"selected":"" ?>>Réseau</option>
-  </select></div>
-  <div class="col-auto"><button class="btn btn-primary">Rechercher</button></div>
-</form>
-<!-- Affichage des $resultats avec foreach comme dans index.php -->
-<p><?= count($resultats) ?> résultat(s) trouvé(s)</p>
-```
-
-> 💡 **Points clés :** `mb_stripos()` pour la recherche insensible à la casse et compatible UTF-8 · `use ($var)` pour capturer des variables dans une closure · opérateur spaceship `<=>` pour le tri.
-
----
-
-### Récapitulatif Exercice 1
-
-| Opération | Fichier           | Fonctions PHP clés                                      |
-|-----------|-------------------|---------------------------------------------------------|
-| Read      | index.php         | `file_get_contents` · `json_decode` · `foreach` · `match` |
-| Create    | ajouter.php       | `json_encode` · `file_put_contents` · `array_column` · `max` |
-| Update    | modifier.php      | `json_decode` · modification index · `json_encode`      |
-| Delete    | supprimer.php     | `array_filter` · `fn()=>` · `array_values`              |
-| Search    | rechercher.php    | `array_filter` · `mb_stripos` · `usort` · `<=>`         |
-
----
-
-## Exercice 2 — Tutoriel : Gestion d'étudiants avec POO et JSON
-
-> **Format tutoriel · Durée estimée : 2h · Stockage : JSON**
-
-### Contexte
-
-Même application que l'Exercice 1, mais avec une architecture orientée objet. On crée une classe **Etudiant** (modèle) et une classe **EtudiantRepository** (accès aux données). Cette séparation des responsabilités correspond au pattern **Repository**.
-
-### Structure du projet
-
-```
-crud_poo/
-├── etudiants.json
-├── Etudiant.php            ← classe modèle (propriétés + getters/setters)
-├── EtudiantRepository.php  ← classe accès données (CRUD)
-├── index.php               ← liste
-├── ajouter.php             ← formulaire + traitement
-├── modifier.php            ← formulaire pré-rempli + traitement
-└── supprimer.php           ← suppression
-```
-
----
-
-### Étape 1 — La classe Etudiant (Modèle)
-
-**Fichier : `Etudiant.php`**
-
-```php
-<?php
-class Etudiant {
-    private int    $id;
-    private string $nom;
-    private string $prenom;
-    private float  $note;
-    private string $filiere;
-
-    public function __construct(int $id, string $nom, string $prenom,
-                                float $note, string $filiere) {
-        $this->id      = $id;
-        $this->nom     = $nom;
-        $this->prenom  = $prenom;
-        $this->setNote($note); // validation dans le setter
-        $this->filiere = $filiere;
-    }
-
-    // Getters
-    public function getId():      int    { return $this->id; }
-    public function getNom():     string { return $this->nom; }
-    public function getPrenom():  string { return $this->prenom; }
-    public function getNote():    float  { return $this->note; }
-    public function getFiliere(): string { return $this->filiere; }
-
-    // Setter avec validation
-    public function setNote(float $note): void {
-        if ($note < 0 || $note > 20)
-            throw new InvalidArgumentException("Note hors limites : $note");
-        $this->note = $note;
-    }
-    public function setNom(string $nom):       void { $this->nom     = $nom; }
-    public function setPrenom(string $prenom): void { $this->prenom  = $prenom; }
-    public function setFiliere(string $f):     void { $this->filiere = $f; }
-
-    // Mention (PHP 8 match)
-    public function getMention(): string {
-        return match(true) {
-            $this->note >= 16 => "Très bien",
-            $this->note >= 14 => "Bien",
-            $this->note >= 12 => "Assez bien",
-            $this->note >= 10 => "Passable",
-            default           => "Insuffisant",
-        };
-    }
-
-    // Sérialisation vers array (pour json_encode)
-    public function toArray(): array {
-        return [
-            "id"      => $this->id,
-            "nom"     => $this->nom,
-            "prenom"  => $this->prenom,
-            "note"    => $this->note,
-            "filiere" => $this->filiere,
-        ];
-    }
-
-    // Désérialisation depuis array (factory statique)
-    public static function fromArray(array $data): self {
-        return new self(
-            (int)$data["id"],
-            $data["nom"],
-            $data["prenom"],
-            (float)$data["note"],
-            $data["filiere"]
-        );
-    }
-}
-```
-
----
-
-### Étape 2 — La classe EtudiantRepository (Accès données)
-
-**Fichier : `EtudiantRepository.php`**  
-Cette classe encapsule toutes les opérations sur le fichier JSON.
-
-```php
-<?php
-require_once "Etudiant.php";
-
-class EtudiantRepository {
-    private string $fichier;
-
-    public function __construct(string $fichier) {
-        $this->fichier = $fichier;
-    }
-
-    // READ — retourne un tableau d'objets Etudiant
-    public function findAll(): array {
-        if (!file_exists($this->fichier)) return [];
-        $data = json_decode(file_get_contents($this->fichier), true) ?? [];
-        // PHP 7.4 arrow function : convertit chaque array en objet
-        return array_map(fn($d) => Etudiant::fromArray($d), $data);
-    }
-
-    // READ — trouver par ID (retourne null si pas trouvé)
-    public function findById(int $id): ?Etudiant {
-        $tous = $this->findAll();
-        foreach ($tous as $e) {
-            if ($e->getId() === $id) return $e;
-        }
-        return null;
-    }
-
-    // CREATE
-    public function save(Etudiant $etudiant): void {
-        $tous   = $this->findAll();
-        $tous[] = $etudiant;
-        $this->persister($tous);
-        error_log("Ajouté : " . $etudiant->getNom());
-    }
-
-    // UPDATE
-    public function update(Etudiant $etudiant): void {
-        $tous = $this->findAll();
-        foreach ($tous as $i => $e) {
-            if ($e->getId() === $etudiant->getId()) {
-                $tous[$i] = $etudiant;
-                break;
-            }
-        }
-        $this->persister($tous);
-        error_log("Mis à jour : ID=" . $etudiant->getId());
-    }
-
-    // DELETE
-    public function delete(int $id): void {
-        $tous = $this->findAll();
-        $nouveaux = array_values(
-            array_filter($tous, fn($e) => $e->getId() !== $id)
-        );
-        $this->persister($nouveaux);
-        error_log("Supprimé : ID=$id");
-    }
-
-    // Générer un nouvel ID unique
-    public function nextId(): int {
-        $tous = $this->findAll();
-        if (empty($tous)) return 1;
-        $ids = array_map(fn($e) => $e->getId(), $tous);
-        return max($ids) + 1;
-    }
-
-    // Méthode privée : sauvegarder dans le fichier
-    private function persister(array $etudiants): void {
-        $data = array_map(fn($e) => $e->toArray(), $etudiants);
-        file_put_contents($this->fichier,
-            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-    }
-
-    // SEARCH
-    public function search(string $q, string $filiere = ""): array {
-        $tous = $this->findAll();
-        return array_values(array_filter($tous, function($e) use ($q, $filiere) {
-            $matchNom     = empty($q) ||
-                mb_stripos($e->getNom(),    $q) !== false ||
-                mb_stripos($e->getPrenom(), $q) !== false;
-            $matchFiliere = empty($filiere) || $e->getFiliere() === $filiere;
-            return $matchNom && $matchFiliere;
-        }));
-    }
-}
-```
-
----
-
-### Étape 3 — Utilisation dans index.php
-
-Avec le Repository, les fichiers de vue deviennent très simples :
-
-```php
-<?php
-require_once "Etudiant.php";
-require_once "EtudiantRepository.php";
-
-$fichier   = __DIR__ . "/etudiants.json";
-$repo      = new EtudiantRepository($fichier);
-$etudiants = $repo->findAll();
-?>
-<table class="table table-bordered">
-  <tbody>
-    <?php foreach ($etudiants as $e): ?>
-    <tr class="<?= $e->getNote() < 10 ? 'table-danger' : '' ?>">
-      <td><?= $e->getId() ?></td>
-      <td><?= htmlspecialchars($e->getNom()) ?></td>
-      <td><?= $e->getNote() ?>/20 — <?= $e->getMention() ?></td>
-      <td>
-        <a href="modifier.php?id=<?= $e->getId() ?>" class="btn btn-warning btn-sm">Modifier</a>
-        <a href="supprimer.php?id=<?= $e->getId() ?>" class="btn btn-danger btn-sm">Supprimer</a>
-      </td>
-    </tr>
-    <?php endforeach; ?>
-  </tbody>
 </table>
+
+<p>Nombre de produits : <?= count($produits) ?></p>
+<p>Valeur du stock : <strong><?= $total ?> DH</strong></p>
+
+<?php require "pied.php"; ?>
 ```
 
----
+Ce que tu dois comprendre :
 
-### Étape 4 — ajouter.php avec POO
+- `session_start()` ouvre la session. Il vient en premier, dans chaque page.
+- `$_SESSION["produits"]` est un tableau. Chaque case est un produit.
+- Un produit est un tableau avec des clés : `"nom"`, `"prix"`, `"quantite"`.
+- `??` donne une valeur si la case n’existe pas : `$_GET["message"] ?? ""`.
+- `if (...):` et `endif;` : c’est la forme du `if` pour mélanger PHP et HTML.
+- `foreach ($produits as $id => $produit)` lit chaque produit avec son numéro.
+- `htmlspecialchars` affiche un texte sans le lire comme du HTML.
+
+**Vérifie** : ouvre `http://localhost/souk/`. Tu vois le titre, le bouton bleu et un tableau vide.
+
+### Partie 3 : Ajoute un produit (POST)
+
+Crée `ajouter.php` :
 
 ```php
 <?php
-require_once "Etudiant.php";
-require_once "EtudiantRepository.php";
+session_start();
 
-$fichier = __DIR__ . "/etudiants.json";
-$repo    = new EtudiantRepository($fichier);
-$erreurs = [];
+// Les cases du formulaire sont vides au début.
+$nom = "";
+$prix = "";
+$quantite = "";
+$erreur = "";
 
+// Le formulaire a été envoyé ?
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    try {
-        $etudiant = new Etudiant(
-            $repo->nextId(),
-            trim($_POST["nom"]     ?? ""),
-            trim($_POST["prenom"]  ?? ""),
-            (float)($_POST["note"] ?? 0),
-            trim($_POST["filiere"] ?? "")
-        );
-        $repo->save($etudiant);
-        header("Location: index.php");
-        exit;
-    } catch (InvalidArgumentException $ex) {
-        $erreurs[] = $ex->getMessage(); // "Note hors limites : 25"
+    $nom = trim($_POST["nom"]);
+    $prix = $_POST["prix"];
+    $quantite = $_POST["quantite"];
+
+    if ($nom === "") {
+        $erreur = "Écris le nom du produit.";
+    } elseif (!is_numeric($prix) || $prix <= 0) {
+        $erreur = "Le prix doit être un nombre plus grand que 0.";
+    } elseif (!is_numeric($quantite) || $quantite < 0) {
+        $erreur = "La quantité doit être 0 ou plus.";
+    } else {
+        // Tout est bon : on ajoute le produit à la fin du tableau.
+        $_SESSION["produits"][] = [
+            "nom"      => $nom,
+            "prix"     => (float) $prix,
+            "quantite" => (int) $quantite,
+        ];
+        header("Location: index.php?message=ajoute");
+        exit();
     }
 }
-// ... affichage du formulaire identique à l'Ex1
+
+require "entete.php";
+?>
+
+<h2>Ajouter un produit</h2>
+
+<?php if ($erreur !== ""): ?>
+    <div class="alert alert-danger"><?= $erreur ?></div>
+<?php endif; ?>
+
+<form method="post" class="col-md-4">
+    <input name="nom" value="<?= htmlspecialchars($nom) ?>" placeholder="Nom" class="form-control mb-2">
+    <input name="prix" value="<?= $prix ?>" placeholder="Prix en DH" class="form-control mb-2">
+    <input name="quantite" value="<?= $quantite ?>" placeholder="Quantité" class="form-control mb-3">
+    <button class="btn btn-primary">Ajouter</button>
+    <a href="index.php" class="btn btn-link">Retour</a>
+</form>
+
+<?php require "pied.php"; ?>
 ```
 
-> 💡 **Avantage POO :** la validation est dans le modèle. Si la note est invalide, le constructeur lève une exception — pas besoin de répéter la validation dans chaque fichier.
+Ce que tu dois comprendre :
 
----
+- `method="post"` envoie les champs dans `$_POST`. Le `name` de chaque champ est sa clé.
+- La page sert deux fois : d’abord pour afficher le formulaire, ensuite pour le traiter.
+- `if / elseif / else` teste les erreurs une par une.
+- `$_SESSION["produits"][] = [...]` ajoute une case à la fin du tableau.
+- `(int)` et `(float)` changent le texte du formulaire en nombre.
+- `header("Location: ...")` envoie vers une autre page. `exit()` arrête le script juste après.
 
-### Tableau comparatif Arrays vs POO
+**Vérifie** :
 
-| Critère               | Arrays (Ex1)               | POO (Ex2)                        |
-|-----------------------|----------------------------|----------------------------------|
-| Accès à une propriété | `$e["nom"]`                | `$e->getNom()`                   |
-| Validation            | Dans chaque fichier .php   | Dans le setter / constructeur    |
-| Réutilisabilité       | Fonctions isolées          | Méthodes de classe               |
-| Lecture JSON          | `json_decode → array`      | `Etudiant::fromArray()`          |
-| Écriture JSON         | `json_encode($array)`      | `$e->toArray()` puis `json_encode` |
-| Complexité            | Simple, directe            | Plus structurée, maintenable     |
+1. Clique **Ajouter** sans rien écrire. Tu lis « Écris le nom du produit. »
+2. Ajoute `Thé vert`, `25`, `12`. Tu reviens à la liste avec le message vert.
+3. Ajoute `Huile d'argan`, `80`, `0`. La ligne est rouge.
+4. Ajoute `Safran`, `45.5`, `3`. La ligne est jaune.
 
----
+Le premier produit porte le numéro `0`. Un tableau commence toujours à 0.
 
-## Exercice 3 — Bibliothèque de livres
+**Panne 1 : la session oubliée.**
 
-> **Durée estimée : 2h30 · Stockage : XML (SimpleXML + DOMDocument)**
+1. Mets `//` devant `session_start();` dans `ajouter.php`.
+2. Ajoute un produit.
+3. Regarde la liste : le produit n’est pas là.
+4. Enlève le `//`. Sans `session_start()`, la page n’écrit pas dans la session.
 
-### Contexte
+**Panne 2 : `=` au lieu de `===`.**
 
-Vous gérez le catalogue d'une bibliothèque scolaire. Les données sont stockées dans un fichier **livres.xml**. Implémentez un CRUD complet en utilisant SimpleXML pour la lecture et DOMDocument pour l'écriture.
+1. Dans `index.php`, écris `if ($produit["quantite"] = 0):` (un seul `=`).
+2. Recharge la liste. Toutes les quantités affichent 0 et les lignes sont jaunes.
+3. Remets `===`. Un seul `=` donne une valeur. `===` compare.
 
-### Structure d'un enregistrement
+### Partie 4 : Modifie un produit (GET + POST)
 
-```xml
-<!-- livres.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<livres>
-  <livre id="1">
-    <titre>Le Petit Prince</titre>
-    <auteur>Antoine de Saint-Exupéry</auteur>
-    <annee>1943</annee>
-    <genre>Roman</genre>
-    <disponible>true</disponible>
-  </livre>
-</livres>
+Crée `modifier.php` :
+
+```php
+<?php
+session_start();
+
+// Le numéro du produit arrive dans l'URL : modifier.php?id=2
+$id = $_GET["id"] ?? -1;
+
+// Le produit n'existe pas ? Retour à la liste.
+if (!isset($_SESSION["produits"][$id])) {
+    header("Location: index.php");
+    exit();
+}
+
+// Au début, le formulaire montre les valeurs actuelles.
+$nom = $_SESSION["produits"][$id]["nom"];
+$prix = $_SESSION["produits"][$id]["prix"];
+$quantite = $_SESSION["produits"][$id]["quantite"];
+$erreur = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nom = trim($_POST["nom"]);
+    $prix = $_POST["prix"];
+    $quantite = $_POST["quantite"];
+
+    if ($nom === "") {
+        $erreur = "Écris le nom du produit.";
+    } elseif (!is_numeric($prix) || $prix <= 0) {
+        $erreur = "Le prix doit être un nombre plus grand que 0.";
+    } elseif (!is_numeric($quantite) || $quantite < 0) {
+        $erreur = "La quantité doit être 0 ou plus.";
+    } else {
+        // On remplace l'ancien produit par le nouveau.
+        $_SESSION["produits"][$id] = [
+            "nom"      => $nom,
+            "prix"     => (float) $prix,
+            "quantite" => (int) $quantite,
+        ];
+        header("Location: index.php?message=modifie");
+        exit();
+    }
+}
+
+require "entete.php";
+?>
+
+<h2>Modifier le produit n° <?= $id ?></h2>
+
+<?php if ($erreur !== ""): ?>
+    <div class="alert alert-danger"><?= $erreur ?></div>
+<?php endif; ?>
+
+<form method="post" class="col-md-4">
+    <input name="nom" value="<?= htmlspecialchars($nom) ?>" class="form-control mb-2">
+    <input name="prix" value="<?= $prix ?>" class="form-control mb-2">
+    <input name="quantite" value="<?= $quantite ?>" class="form-control mb-3">
+    <button class="btn btn-primary">Enregistrer</button>
+    <a href="index.php" class="btn btn-link">Retour</a>
+</form>
+
+<?php require "pied.php"; ?>
 ```
 
-### Partie A — Approche procédurale (Arrays)
+Ce que tu dois comprendre :
 
-> 📌 Référence : reprendre la structure de l'Exercice 1 (fonctions + arrays). Stockage : XML.
+- Le lien **Modifier** met le numéro dans l’URL : `modifier.php?id=2`. On le lit avec `$_GET["id"]`.
+- Le formulaire envoie en POST, mais l’URL garde `?id=2`. La page a donc les deux.
+- `isset` vérifie que le produit existe avant de l’utiliser.
 
-**Question 1 — Lire et afficher** _(4 pts)_
-- Lire `livres.xml` avec `simplexml_load_file()`
-- Afficher la liste dans un tableau Bootstrap (titre, auteur, année, genre)
-- Afficher un badge vert "Disponible" ou rouge "Emprunté" selon la valeur de `<disponible>`
-- Trier par année de publication avec `usort()` et l'opérateur `<=>`
+**Vérifie** :
 
-**Question 2 — Ajouter un livre** _(4 pts)_
-- Créer un formulaire POST avec les champs : titre, auteur, année, genre, disponible (checkbox)
-- Lire le XML existant avec `DOMDocument`, ajouter un nouveau nœud `<livre>` avec les sous-éléments
-- Générer l'ID en trouvant le max des attributs `id` existants
-- Sauvegarder avec `$dom->save("livres.xml")` et rediriger vers `index.php`
+1. Clique **Modifier** sur le safran. Change la quantité en `10`. La ligne devient blanche.
+2. Ouvre `http://localhost/souk/modifier.php?id=99`. Tu reviens à la liste.
 
-**Question 3 — Modifier un livre** _(4 pts)_
-- Récupérer l'ID via `$_GET["id"]` et trouver le nœud correspondant en XML
-- Pré-remplir un formulaire HTML avec les valeurs actuelles du livre
-- Après POST, modifier les valeurs des nœuds XML avec `DOMDocument`
-- Utiliser `error_log()` pour noter la modification
+### Partie 5 : Supprime un produit (GET)
 
-**Question 4 — Supprimer un livre** _(3 pts)_
-- Récupérer l'ID via `$_GET["id"]`
-- Charger le XML, trouver le nœud avec cet ID et le supprimer avec `removeChild()`
-- Réécrire le fichier XML et rediriger
+Crée `supprimer.php` :
 
-**Question 5 — Rechercher** _(5 pts)_
-- Formulaire GET avec un champ texte (titre ou auteur) et un filtre genre (select)
-- Parcourir les nœuds XML et filtrer avec `mb_stripos()`
-- Afficher le nombre de résultats trouvés
-- Afficher un message "Aucun résultat" si le tableau est vide
-- Utiliser `__DIR__ . "/livres.xml"` pour le chemin du fichier
+```php
+<?php
+session_start();
 
-### Partie B — Approche orientée objet (POO)
+// Le numéro du produit arrive dans l'URL : supprimer.php?id=2
+$id = $_GET["id"] ?? -1;
 
-> 📌 Référence : reprendre la structure de l'Exercice 2 (classe modèle + Repository). Stockage : XML.
+if (isset($_SESSION["produits"][$id])) {
+    unset($_SESSION["produits"][$id]);
+}
 
-**Question 1 — Classe Livre** _(4 pts)_
-- Créer `Livre.php` avec les propriétés privées : id, titre, auteur, annee, genre, disponible
-- Ajouter un constructeur, les getters et setters avec validation (`annee > 0`, `annee <= 2026`)
-- Ajouter la méthode `toXml(DOMDocument $dom): DOMElement` qui génère le nœud XML
-- Ajouter la méthode statique `fromXml(SimpleXMLElement $node): self`
-
-**Question 2 — Classe LivreRepository** _(4 pts)_
-- Créer `LivreRepository.php` avec le chemin du fichier dans le constructeur
-- Implémenter : `findAll(): array`, `findById(int $id): ?Livre`
-- Implémenter : `save(Livre $l): void`, `update(Livre $l): void`, `delete(int $id): void`
-- Implémenter : `search(string $q, string $genre): array`
-
-**Question 3 — Interface et refactoring** _(4 pts)_
-- Créer une interface `RepositoryInterface` avec les méthodes findAll, findById, save, update, delete
-- Faire implémenter cette interface par `LivreRepository`
-- Modifier `index.php` pour utiliser le Repository (comparer la simplicité vs Partie A)
-- Tester que l'interface force à implémenter toutes les méthodes
-
-### Questions bonus
-- ★ Pagination : afficher 5 livres par page avec `$_GET["page"]`
-- ★ Export JSON : ajouter un bouton qui génère `livres.json` depuis le XML via un script PHP
-- ★ Statistiques : afficher le nombre de livres disponibles vs empruntés avec `array_count_values()`
-
----
-
-## Exercice 4 — Catalogue de produits
-
-> **Durée estimée : 2h · Stockage : JSON**
-
-### Contexte
-
-Vous gérez le catalogue d'une petite boutique en ligne. Les données sont stockées dans **produits.json**. Chaque produit a un prix, une catégorie et un stock. L'application affiche des statistiques calculées à la volée.
-
-### Structure d'un enregistrement
-
-```json
-// produits.json
-[
-  { "id": 1, "nom": "Souris USB",     "prix": 89.90,  "categorie": "Informatique", "stock": 15,  "actif": true },
-  { "id": 2, "nom": "Clavier AZERTY", "prix": 149.00, "categorie": "Informatique", "stock": 0,   "actif": true },
-  { "id": 3, "nom": "Cahier A4",      "prix": 12.50,  "categorie": "Papeterie",    "stock": 200, "actif": false }
-]
+header("Location: index.php?message=supprime");
+exit();
 ```
 
-### Partie A — Approche procédurale (Arrays)
+Cette page n’affiche rien. Elle supprime, puis renvoie vers la liste. `unset` enlève une case du tableau.
 
-**Question 1 — Afficher le catalogue** _(4 pts)_
-- Lire `produits.json` et afficher dans un tableau Bootstrap avec colonnes : Nom, Prix, Catégorie, Stock, Statut
-- Badge vert "En stock" (stock > 0) / rouge "Rupture" (stock == 0) / gris "Inactif" (actif = false) avec `match` (PHP 8)
-- Afficher le prix formaté avec `number_format($prix, 2, ".", " ") . " MAD"`
-- Bouton de filtre par catégorie via un formulaire GET
+**Vérifie** : supprime l’huile. Elle disparaît et tu lis le message rouge. Les autres numéros ne changent pas.
 
-**Question 2 — Ajouter un produit** _(3 pts)_
-- Formulaire POST : nom, prix (number, min=0), catégorie (select), stock (int), actif (checkbox)
-- Valider que le prix est positif et que le stock est un entier >= 0
-- Générer l'ID avec `max(array_column())` + 1
-- Sauvegarder et rediriger
+### Partie 6 : Retiens le prénom (cookie)
 
-**Question 3 — Modifier et supprimer** _(3 pts)_
-- Modifier : pré-remplir le formulaire, mettre à jour le bon index dans le tableau
-- Supprimer : `array_filter()` + `fn()=>` + `array_values()` pour ré-indexer
-- Utiliser `error_log()` pour noter chaque opération avec le nom du produit
+Un **cookie** est une petite donnée gardée par le navigateur. La session est sur le serveur. Le cookie est chez le visiteur.
 
-**Question 4 — Statistiques** _(5 pts)_
-- Afficher le nombre total de produits, le nombre actifs et en rupture de stock
-- Prix moyen par catégorie : grouper avec `array_reduce()` ou `foreach` + tableau associatif
-- Produit le plus cher et le moins cher avec `usort()` + spaceship `<=>`
-- Valeur totale du stock : `sum(prix * stock)` pour chaque produit avec `array_reduce()`
-- Afficher ces statistiques dans des cartes Bootstrap (cards avec `bg-info`, `bg-success`...)
+Crée `vendeur.php` :
 
-### Partie B — Approche orientée objet (POO)
+```php
+<?php
+// Retenir le prénom : un cookie gardé 30 jours.
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    setcookie("vendeur", trim($_POST["vendeur"]), time() + 30 * 24 * 3600);
+}
 
-**Question 1 — Classes Produit et ProduitRepository** _(4 pts)_
-- `Produit.php` : propriétés id, nom, prix, categorie, stock, actif — getters, setters, `toArray()`, `fromArray()`
-- Setter `setPrix()` : lever `InvalidArgumentException` si prix < 0
-- Méthode `estDisponible(): bool` (stock > 0 && actif)
-- `ProduitRepository.php` : `findAll()`, `findById()`, `findByCategorie(string $cat): array`
+// Oublier le prénom : un cookie avec une date passée.
+if (isset($_GET["oublier"])) {
+    setcookie("vendeur", "", time() - 3600);
+}
 
-**Question 2 — CRUD POO** _(3 pts)_
-- Implémenter `save()`, `update()`, `delete()` dans `ProduitRepository`
-- Méthode `search(string $q): array` filtre par nom avec `mb_stripos()`
-- Utiliser `__DIR__ . "/produits.json"` pour le chemin du fichier
-
-**Question 3 — Statistiques POO** _(3 pts)_
-- Méthode `getStatistiques(): array` dans `ProduitRepository` retournant total, actifs, enRupture, prixMoyen
-- Méthode `getPrixMoyenParCategorie(): array` — tableau associatif `[categorie => moyenne]`
-- Afficher les statistiques dans `index.php` en appelant `$repo->getStatistiques()`
-
-### Questions bonus
-- ★ Tri multi-colonnes : permettre de trier par prix, nom ou stock via `$_GET["tri"]` et `$_GET["ordre"]`
-- ★ Import JSON : formulaire d'upload d'un fichier JSON pour importer des produits en masse avec `move_uploaded_file()`
-
----
-
-## Exercice 5 — Répertoire de contacts
-
-> **Durée estimée : 2h · Stockage : XML**
-
-### Contexte
-
-Vous créez un répertoire de contacts personnels stocké dans **contacts.xml**. Chaque contact a un nom, un téléphone, un email et un groupe (Famille, Ami, Travail).
-
-### Structure d'un enregistrement
-
-```xml
-<!-- contacts.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<repertoire>
-  <contact id="1">
-    <nom>Alami Mohamed</nom>
-    <telephone>0661234567</telephone>
-    <email>m.alami@email.com</email>
-    <groupe>Travail</groupe>
-  </contact>
-</repertoire>
+header("Location: index.php");
+exit();
 ```
 
-### Partie A — Approche procédurale (Arrays)
+Ce que tu dois comprendre :
 
-**Question 1 — Afficher les contacts** _(3 pts)_
-- Lire `contacts.xml` avec `simplexml_load_file()`
-- Afficher par groupe (Famille, Ami, Travail) : grouper avec `foreach` dans un tableau `$groupes[groupe][] = $contact`
-- Afficher chaque groupe dans un accordéon Bootstrap séparé
-- Afficher le nombre de contacts dans chaque groupe avec un badge Bootstrap
+- `time()` donne l’heure actuelle en secondes. `30 * 24 * 3600` font 30 jours.
+- Pour effacer un cookie, on lui donne une date passée.
+- Le cookie arrive dans `$_COOKIE` à la page suivante. C’est pour ça qu’on redirige.
 
-**Question 2 — Ajouter un contact** _(3 pts)_
-- Formulaire POST avec validation email : `filter_var($email, FILTER_VALIDATE_EMAIL)`
-- Validation téléphone : `preg_match("/^0[0-9]{9}$/", $tel)` pour format marocain
-- Ajouter le nœud XML avec `DOMDocument` et sauvegarder
+**Vérifie** :
 
-**Question 3 — Modifier et supprimer** _(2 pts)_
-- Modifier : charger le XML, trouver le nœud par attribut id, modifier les valeurs
-- Supprimer : `removeChild()` sur le nœud correspondant
+1. Écris `Youssef` et clique **Retenir**. Tu lis « Bonjour Youssef ! ».
+2. Ferme complètement le navigateur, puis rouvre la page.
+3. Les produits ont disparu : la session est finie.
+4. « Bonjour Youssef ! » est toujours là : le cookie est resté.
 
-**Question 4 — Recherche et export** _(4 pts)_
-- Recherche par nom ou email avec `mb_stripos()`
-- Filtre par groupe via un select (formulaire GET)
-- Exporter les contacts en CSV : `header("Content-Type: text/csv")` + `fputcsv()`
-- Afficher un message de confirmation après chaque opération avec `$_SESSION["flash"]`
+### Bonus : Ajoute l’inscription et la connexion
 
-### Partie B — Approche orientée objet (POO)
+**Exercice** : Seul un vendeur connecté peut ajouter, modifier ou supprimer.
 
-**Question 1 — Classe Contact** _(3 pts)_
-- Propriétés privées : id, nom, telephone, email, groupe
-- Setter `setEmail()` avec validation `filter_var` — lève `InvalidArgumentException` si invalide
-- Setter `setTelephone()` avec validation `preg_match`
-- Méthodes `toXml(DOMDocument): DOMElement` et `static fromXml(SimpleXMLElement): self`
+Les comptes vont aussi dans la session, dans `$_SESSION["comptes"]`. Le login est la clé. Le mot de passe est la valeur.
 
-**Question 2 — Classe ContactRepository** _(3 pts)_
-- `findAll(): array`, `findById(int): ?Contact`, `findByGroupe(string): array`
-- `save()`, `update()`, `delete()` avec `error_log()`
-- `search(string $q): array` — filtre nom ou email
-- `exportCsv(): string` — retourne le contenu CSV de tous les contacts
+Un mot de passe ne se garde jamais en clair. `password_hash` le change en code secret. `password_verify` compare un mot de passe avec ce code.
 
-### Questions bonus
-- ★ Validation côté PHP : vérifier que l'email n'existe pas déjà avant d'ajouter
-- ★ Afficher les initiales du contact dans un avatar CSS (première lettre du nom dans un cercle coloré)
+Crée `inscription.php` :
 
----
+```php
+<?php
+session_start();
 
-## Exercice 6 — Agenda de tâches (To-Do)
+// Les comptes sont gardés dans la session : login => mot de passe codé.
+if (!isset($_SESSION["comptes"])) {
+    $_SESSION["comptes"] = [];
+}
 
-> **Durée estimée : 2h · Stockage : JSON**
+$login = "";
+$erreur = "";
 
-### Contexte
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $login = trim($_POST["login"]);
+    $mdp = $_POST["mdp"];
+    $mdp2 = $_POST["mdp2"];
 
-Vous créez un gestionnaire de tâches (To-Do list) stocké dans **taches.json**. Chaque tâche a une priorité (Haute, Moyenne, Basse), une échéance et un statut (À faire, En cours, Terminée).
+    if (strlen($login) < 3) {
+        $erreur = "Le login doit avoir 3 lettres ou plus.";
+    } elseif (isset($_SESSION["comptes"][$login])) {
+        $erreur = "Ce login existe déjà.";
+    } elseif (strlen($mdp) < 6) {
+        $erreur = "Le mot de passe doit avoir 6 caractères ou plus.";
+    } elseif ($mdp !== $mdp2) {
+        $erreur = "Les deux mots de passe sont différents.";
+    } else {
+        // On garde le mot de passe codé, jamais en clair.
+        $_SESSION["comptes"][$login] = password_hash($mdp, PASSWORD_DEFAULT);
+        header("Location: connexion.php?message=inscrit");
+        exit();
+    }
+}
 
-### Structure d'un enregistrement
+require "entete.php";
+?>
 
-```json
-// taches.json
-[
-  { "id": 1, "titre": "Préparer le TP PHP", "priorite": "Haute",
-    "echeance": "2026-12-15", "statut": "En cours", "cree_le": "2026-12-01" },
-  { "id": 2, "titre": "Lire le cours POO",  "priorite": "Moyenne",
-    "echeance": "2026-12-10", "statut": "À faire",  "cree_le": "2026-12-01" }
-]
+<h2>Inscription</h2>
+
+<?php if ($erreur !== ""): ?>
+    <div class="alert alert-danger"><?= $erreur ?></div>
+<?php endif; ?>
+
+<form method="post" class="col-md-4">
+    <input name="login" value="<?= htmlspecialchars($login) ?>" placeholder="Login" class="form-control mb-2">
+    <input name="mdp" type="password" placeholder="Mot de passe" class="form-control mb-2">
+    <input name="mdp2" type="password" placeholder="Répète le mot de passe" class="form-control mb-3">
+    <button class="btn btn-success">Créer mon compte</button>
+    <a href="connexion.php" class="btn btn-link">J'ai déjà un compte</a>
+</form>
+
+<?php require "pied.php"; ?>
 ```
 
-### Partie A — Approche procédurale (Arrays)
+Crée `connexion.php` :
 
-**Question 1 — Afficher les tâches** _(4 pts)_
-- Lire `taches.json` et afficher dans 3 colonnes Bootstrap (Kanban simplifié) selon le statut
-- Trier les tâches de chaque colonne par priorité : Haute > Moyenne > Basse avec `usort()`
-- Badge coloré selon la priorité : rouge=Haute, orange=Moyenne, bleu=Basse avec `match` (PHP 8)
-- Afficher un indicateur si la tâche est en retard : comparer `date("Y-m-d")` avec `echeance` via `checkdate()`
+```php
+<?php
+session_start();
 
-**Question 2 — Ajouter une tâche** _(3 pts)_
-- Formulaire POST : titre, priorité (select), échéance (date input)
-- Enregistrer automatiquement `cree_le` avec `date("Y-m-d")`, `statut = "À faire"`, `id = max+1`
-- Valider que l'échéance est dans le futur : `strtotime($echeance) > time()`
+$comptes = $_SESSION["comptes"] ?? [];
+$message = $_GET["message"] ?? "";
+$erreur = "";
 
-**Question 3 — Changer le statut (Update rapide)** _(3 pts)_
-- Bouton GET : `changer_statut.php?id=X&statut=Terminée`
-- Lire le tableau, trouver l'index par ID, modifier le statut, sauvegarder
-- Rediriger vers `index.php` avec un message de succès en session
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $login = trim($_POST["login"]);
+    $mdp = $_POST["mdp"];
 
-**Question 4 — Supprimer et statistiques** _(3 pts)_
-- Supprimer avec `array_filter()` + `fn()=>`
-- Afficher : nombre de tâches par statut, tâches en retard, tâche la plus urgente
-- Utiliser `array_count_values(array_column($taches, "statut"))` pour compter par statut
+    if (isset($comptes[$login]) && password_verify($mdp, $comptes[$login])) {
+        // Connecté : on retient le login dans la session.
+        $_SESSION["utilisateur"] = $login;
+        header("Location: index.php");
+        exit();
+    } else {
+        $erreur = "Login ou mot de passe incorrect.";
+    }
+}
 
-### Partie B — Approche orientée objet (POO)
+require "entete.php";
+?>
 
-**Question 1 — Classe Tache** _(3 pts)_
-- Propriétés : id, titre, priorite, echeance (string Y-m-d), statut, creeLe
-- Setter `setPriorite()` : valider que la valeur est dans `["Haute", "Moyenne", "Basse"]`
-- Méthode `estEnRetard(): bool` — compare la date d'échéance avec la date du jour
-- Méthode `getPrioriteNumerique(): int` (Haute=3, Moyenne=2, Basse=1) pour faciliter le tri
+<h2>Connexion</h2>
 
-**Question 2 — Classe TacheRepository** _(4 pts)_
-- `findAll()`, `findByStatut(string): array`, `findById(int): ?Tache`
-- `save()`, `update()` avec changement de statut, `delete()`
-- `getStatistiques(): array` — retourne `[total, parStatut, enRetard, prochaineEcheance]`
-- `trierParPriorite(array $taches): array` — utilise `usort()` + `getPrioriteNumerique()`
+<?php if ($message === "inscrit"): ?>
+    <div class="alert alert-success">Compte créé. Connecte-toi.</div>
+<?php endif; ?>
 
-### Questions bonus
-- ★ Afficher un compte à rebours : "Dans X jours" ou "En retard de X jours" avec `DateTime::diff()`
-- ★ Archiver les tâches terminées dans `taches_archivees.json` avec `file_put_contents()` en mode append
+<?php if ($erreur !== ""): ?>
+    <div class="alert alert-danger"><?= $erreur ?></div>
+<?php endif; ?>
 
----
+<form method="post" class="col-md-4">
+    <input name="login" placeholder="Login" class="form-control mb-2">
+    <input name="mdp" type="password" placeholder="Mot de passe" class="form-control mb-3">
+    <button class="btn btn-primary">Se connecter</button>
+    <a href="inscription.php" class="btn btn-link">Créer un compte</a>
+</form>
 
-## Exercice 7 — Gestion de notes de cours
-
-> **Durée estimée : 2h30 · Stockage : XML**
-
-### Contexte
-
-Vous créez une application pour organiser des notes de cours par matière, stockées dans **notes.xml**. Chaque note a un titre, un contenu texte, une matière et des mots-clés (tags).
-
-### Structure d'un enregistrement
-
-```xml
-<!-- notes.xml -->
-<?xml version="1.0" encoding="UTF-8"?>
-<notes>
-  <note id="1">
-    <titre>Introduction à PHP</titre>
-    <matiere>PHP</matiere>
-    <contenu>PHP est un langage de script côté serveur...</contenu>
-    <tags>php,web,scripting</tags>
-    <date_creation>2026-12-01</date_creation>
-  </note>
-</notes>
+<?php require "pied.php"; ?>
 ```
 
-### Partie A — Approche procédurale (Arrays)
+Crée `deconnexion.php` :
 
-**Question 1 — Afficher les notes** _(3 pts)_
-- Lire `notes.xml` avec SimpleXML et afficher dans des cartes Bootstrap
-- Afficher les tags comme badges Bootstrap (exploser `$tags` avec `explode(",", ...)`)
-- Regrouper par matière dans des onglets Bootstrap (tabs) générés dynamiquement
+```php
+<?php
+session_start();
 
-**Question 2 — Ajouter et modifier** _(4 pts)_
-- Formulaire POST : titre (text), matière (select), contenu (textarea), tags (text, séparés par virgule)
-- Nettoyer les tags : `array_map("trim", explode(",", $tags))` puis `implode(",", $tags_propres)`
-- Ajouter avec `DOMDocument` et `CDATASection` pour le contenu (préserve les caractères spéciaux)
-- Modifier : trouver par ID et mettre à jour les nœuds
+// On oublie seulement l'utilisateur. Les produits restent.
+unset($_SESSION["utilisateur"]);
 
-**Question 3 — Recherche full-text** _(4 pts)_
-- Rechercher dans le titre, le contenu ET les tags simultanément
-- Afficher les occurrences de recherche en gras dans le résultat (`str_replace`)
-- Filtre combiné : matière + mot-clé (formulaire GET)
-- Trier les résultats par pertinence : nombre d'occurrences dans le titre vs le contenu
+header("Location: connexion.php");
+exit();
+```
 
-**Question 4 — Export** _(2 pts)_
-- Exporter toutes les notes en JSON : lire le XML, convertir en array, `json_encode()`
-- Télécharger le fichier JSON : `header("Content-Disposition: attachment; filename=notes.json")`
+Puis fais ces 2 changements :
 
-### Partie B — Approche orientée objet (POO)
+1. Dans `ajouter.php`, `modifier.php` et `supprimer.php`, ajoute ce bloc juste sous `session_start();` :
 
-**Question 1 — Classe Note** _(3 pts)_
-- Propriétés : id, titre, matiere, contenu, tags (array), dateCreation
-- `setTags(string $tags): void` — parse la chaîne CSV et nettoie avec `array_map`
-- `getTags(): array` et `getTagsString(): string` (pour le formulaire)
-- Méthodes `toXml(DOMDocument): DOMElement` et `static fromXml(SimpleXMLElement): self`
+```php
+// Bonus : seul un vendeur connecté peut entrer ici.
+if (!isset($_SESSION["utilisateur"])) {
+    header("Location: connexion.php");
+    exit();
+}
+```
 
-**Question 2 — Classe NoteRepository** _(4 pts)_
-- `findAll()`, `findById()`, `findByMatiere(string): array`
-- `search(string $q): array` — cherche dans titre, contenu et tags
-- `save()`, `update()`, `delete()` avec `error_log()`
-- `exportJson(): string` — convertit tout en JSON et retourne la chaîne
+2. Dans `entete.php`, ajoute ce bloc sous la ligne `<h1>` :
 
-### Questions bonus
-- ★ Pagination par matière : 5 notes par page, navigation avec `$_GET["page"]` et `$_GET["matiere"]`
-- ★ Nuage de mots : compter la fréquence des tags avec `array_count_values()` et afficher en tailles différentes via style CSS
+```php
+    <?php if (isset($_SESSION["utilisateur"])): ?>
+        <p class="text-end">Connecté : <?= htmlspecialchars($_SESSION["utilisateur"]) ?> ·
+            <a href="deconnexion.php">Déconnexion</a></p>
+    <?php else: ?>
+        <p class="text-end"><a href="connexion.php">Connexion</a> · <a href="inscription.php">Inscription</a></p>
+    <?php endif; ?>
+```
 
----
+**Vérifie** :
 
-## Aide-mémoire — Fonctions PHP essentielles du TP
+1. Sans être connecté, clique **Ajouter un produit**. Tu arrives sur la connexion.
+2. Crée le compte `salma` avec le mot de passe `secret12`.
+3. Connecte-toi avec un faux mot de passe. Tu lis « Login ou mot de passe incorrect. »
+4. Connecte-toi avec `secret12`. Tu peux ajouter un produit.
 
-| Opération          | Fonction PHP                        | Exemple                                               |
-|--------------------|-------------------------------------|-------------------------------------------------------|
-| Lire JSON          | `file_get_contents()` + `json_decode()` | `json_decode($json, true)`                        |
-| Écrire JSON        | `json_encode()` + `file_put_contents()` | `json_encode($data, JSON_PRETTY_PRINT)`           |
-| Lire XML           | `simplexml_load_file()`             | `$xml = simplexml_load_file("f.xml")`                 |
-| Écrire XML         | `DOMDocument` + `save()`            | `$dom->save("fichier.xml")`                           |
-| Filtrer tableau    | `array_filter()` + `fn()=>`         | `array_filter($t, fn($e) => $e["id"] !== $id)`        |
-| Trier              | `usort()` + opérateur `<=>`         | `usort($t, fn($a,$b) => $b["note"] <=> $a["note"])`   |
-| Max ID             | `max()` + `array_column()`          | `max(array_column($data, "id"))`                      |
-| Recherche texte    | `mb_stripos()`                      | `mb_stripos($e["nom"], $q) !== false`                 |
-| Redirection        | `header()` + `exit()`               | `header("Location: index.php"); exit;`                |
-| Chemin absolu      | `__DIR__`                           | `__DIR__ . "/etudiants.json"`                         |
-| Débogage           | `error_log()`                       | `error_log("Action effectuée : ID=$id")`              |
-| PHP 8 match        | `match(true) { ... }`               | `match(true) { $n>=16 => "TB", default => "I" }`      |
-| XSS protection     | `htmlspecialchars()`                | `htmlspecialchars($_POST["nom"] ?? "")`               |
+### Affichage à reproduire
+
+Ligne rouge (`table-danger`) : quantité 0. Ligne jaune (`table-warning`) : moins de 5. Ligne blanche : 5 ou plus.
+
+![Souk Rahma : liste des produits](img/souk.png)
+
+## Exercice 2 : la bibliothèque Kitab (match)
+
+Tu refais un CRUD pour des livres. Ici, tu choisis avec `match`. `match` compare une valeur et donne un résultat.
+
+Un livre a un titre, un auteur, un genre et un nombre de pages. Les livres vont dans `$_SESSION["livres"]`.
+
+### Question 1 : Crée le projet
+
+**Exercice** : Prépare le projet `kitab` comme le souk.
+
+**Tu as** : le titre de la page « Bibliothèque Kitab ».
+
+**Étapes** :
+
+1. Crée le dossier `C:\xampp\htdocs\kitab`.
+2. Écris `entete.php` et `pied.php`.
+3. Écris `index.php` avec un tableau vide : Titre, Auteur, Genre, Pages, Actions.
+
+**Résultat** : `http://localhost/kitab/` affiche le titre et le tableau vide.
+
+### Question 2 : Ajoute un livre
+
+**Exercice** : Le formulaire ajoute un livre. Le genre est choisi dans une liste.
+
+**Tu as** : `$genres = ["roman", "science", "histoire", "enfant"];`
+
+**Étapes** :
+
+1. Écris `ajouter.php`. Remplis le `<select name="genre">` avec `foreach ($genres as $g)`.
+2. Contrôle le genre avec ce `match` :
+
+```php
+$genre_ok = match ($genre) {
+    "roman", "science", "histoire", "enfant" => true,
+    default => false,
+};
+```
+
+3. Si `$genre_ok` vaut `false`, écris l’erreur « Choisis un genre. »
+4. Sans erreur, ajoute le livre et redirige vers `index.php?message=ajoute`.
+
+**Résultat** : sans genre, tu lis « Choisis un genre. » Avec un genre, le livre apparaît dans la liste.
+
+### Question 3 : Colore le genre
+
+**Exercice** : Chaque genre a un badge de couleur.
+
+**Tu as** : roman → `primary`, science → `success`, histoire → `warning`, enfant → `info`.
+
+**Étapes** :
+
+1. Dans le `foreach` de `index.php`, écris `$couleur = match ($livre["genre"]) { ... };`.
+2. Affiche le genre dans `<span class="badge bg-<?= $couleur ?>">`.
+
+**Résultat** : un roman a un badge bleu. Un livre d’histoire a un badge jaune.
+
+### Question 4 : Donne la taille du livre
+
+**Exercice** : Écris « court », « moyen » ou « long » à côté des pages.
+
+**Tu as** : moins de 100 pages → court. Moins de 300 → moyen. Sinon → long.
+
+**Étapes** :
+
+1. Écris `$taille = match (true) { ... };`. Chaque ligne est une condition.
+2. Mets `$livre["pages"] < 100 => "court",` en premier.
+3. Mets `default => "long",` en dernier.
+4. Affiche `250 (moyen)` dans la colonne Pages.
+
+**Résultat** : `Le Pain nu`, 250 pages, affiche `250 (moyen)`.
+
+### Question 5 : Affiche le message
+
+**Exercice** : Après chaque action, affiche le bon message avec la bonne couleur.
+
+**Tu as** : ajoute → « Livre ajouté. » en vert (`success`). modifie → « Livre modifié. » en bleu clair (`info`). supprime → « Livre supprimé. » en rouge (`danger`).
+
+**Étapes** :
+
+1. Lis `$message = $_GET["message"] ?? "";`.
+2. Écris un `match` pour `$texte` et un `match` pour `$couleur_message`.
+3. Affiche l’alerte seulement si `$texte` n’est pas vide.
+
+**Résultat** : après un ajout, une alerte verte « Livre ajouté. »
+
+**Panne** : enlève la ligne `default` du `match ($message)`. Ouvre `index.php`, sans `?message`. PHP s’arrête : `UnhandledMatchError`. Un `match` doit toujours trouver un cas. Remets `default`.
+
+### Question 6 : Modifie et supprime
+
+**Exercice** : Termine le CRUD.
+
+**Tu as** : `modifier.php` et `supprimer.php` du souk.
+
+**Étapes** :
+
+1. Écris `modifier.php`. Lis le numéro avec `$_GET["id"]`.
+2. Le genre actuel doit être choisi dans la liste. Écris dans l’option : `<?= $g === $genre ? "selected" : "" ?>`.
+3. Écris `supprimer.php`.
+
+**Résultat** : tu changes le genre d’un livre. La couleur du badge change.
+
+`? :` est un `if` très court : `condition ? valeur si vrai : valeur si faux`.
+
+### Affichage à reproduire
+
+En-tête noir (`table-dark`). Lignes une sur deux grisées (`table-striped`). Un badge de couleur par genre.
+
+![Bibliothèque Kitab : liste des livres](img/kitab.png)
+
+## Exercice 3 : les notes du groupe (switch)
+
+Tu refais un CRUD pour les notes des stagiaires. Ici, tu choisis avec `switch`. Chaque `case` se termine par `break`.
+
+Un stagiaire a un nom, un groupe et une note sur 20. Les stagiaires vont dans `$_SESSION["stagiaires"]`.
+
+### Question 1 : Crée le projet et ajoute un stagiaire
+
+**Exercice** : Prépare le projet `notes` et le formulaire d’ajout.
+
+**Tu as** : `$groupes = ["DEV101", "DEV102", "ID101", "ID102"];`
+
+**Étapes** :
+
+1. Crée le projet `notes` avec `entete.php`, `pied.php` et `index.php`.
+2. Écris `ajouter.php` avec le nom, la liste des groupes et la note.
+3. Refuse une note plus petite que 0 ou plus grande que 20.
+4. Sans erreur, ajoute le stagiaire et redirige vers `index.php?message=ajoute`.
+
+**Résultat** : la note `25` donne « La note doit être entre 0 et 20. » La note `13.5` est acceptée.
+
+### Question 2 : Donne la mention et la couleur
+
+**Exercice** : Chaque ligne affiche une mention et prend une couleur.
+
+**Tu as** :
+
+| Note        | Mention     | Couleur de la ligne       |
+| ----------- | ----------- | ------------------------- |
+| 16 et plus  | Très bien   | `table-success` (vert)    |
+| 12 et plus  | Bien        | `table-info` (bleu clair) |
+| 10 et plus  | Passable    | `table-warning` (jaune)   |
+| moins de 10 | Insuffisant | `table-danger` (rouge)    |
+
+**Étapes** :
+
+1. Dans le `foreach`, écris `switch (true)`.
+2. Écris `case $s["note"] >= 16:` en premier. Donne `$mention` et `$couleur`.
+3. Termine chaque `case` par `break;`.
+4. Mets `<tr class="<?= $couleur ?>">`.
+
+**Résultat** : 17 donne « Très bien » sur une ligne verte. 7 donne « Insuffisant » sur une ligne rouge.
+
+**Panne** : enlève tous les `break` de ce `switch`. Toutes les lignes deviennent rouges et « Insuffisant ». Sans `break`, PHP continue dans les `case` suivants jusqu’à `default`. Remets les `break`.
+
+### Question 3 : Trouve la filière
+
+**Exercice** : Affiche la filière de chaque stagiaire.
+
+**Tu as** : `DEV101` et `DEV102` → Développement. `ID101` et `ID102` → Infrastructure.
+
+**Étapes** :
+
+1. Écris `switch ($s["groupe"])`.
+2. Écris `case "DEV101":` puis `case "DEV102":` l’un sous l’autre.
+3. Donne `$filiere = "Développement";` puis `break;`.
+4. Fais pareil pour `ID101` et `ID102`.
+
+**Résultat** : la colonne Filière est remplie. Deux `case` collés donnent le même résultat.
+
+### Question 4 : Affiche le message avec switch
+
+**Exercice** : Après chaque action, affiche le bon message.
+
+**Tu as** : ajoute → « Stagiaire ajouté. », modifie → « Note modifiée. », supprime → « Stagiaire supprimé. »
+
+**Étapes** :
+
+1. Écris `switch ($message)` avec 3 `case` et un `default`.
+2. Dans `default`, mets `$texte = "";`.
+3. Affiche l’alerte bleu clair (`alert-info`) si `$texte` n’est pas vide.
+
+**Résultat** : après un ajout, tu lis « Stagiaire ajouté. »
+
+### Question 5 : Calcule la moyenne du groupe
+
+**Exercice** : Affiche la moyenne sous le tableau.
+
+**Tu as** : `$somme = 0;`
+
+**Étapes** :
+
+1. Ajoute chaque note à `$somme` avec un `foreach`.
+2. Divise par `count($stagiaires)`.
+3. Arrondis avec `round(..., 2)`.
+4. Affiche la moyenne seulement s’il y a des stagiaires.
+
+**Résultat** : avec 17, 13.5, 10 et 7, tu lis « Moyenne du groupe : 11.88 / 20 ».
+
+**Panne** : enlève le `if` autour de la moyenne. Supprime tous les stagiaires. PHP affiche `Division by zero`. On ne divise jamais par 0. Remets le `if`.
+
+### Question 6 : Modifie la note et supprime
+
+**Exercice** : Termine le CRUD.
+
+**Tu as** : `modifier.php` change seulement la note.
+
+**Étapes** :
+
+1. Écris `modifier.php`. Affiche « Note de » et le nom du stagiaire.
+2. Garde la nouvelle note dans `$_SESSION["stagiaires"][$id]["note"]`.
+3. Écris `supprimer.php`.
+
+**Résultat** : tu changes 7 en 14. La ligne passe du rouge au bleu clair.
+
+### Affichage à reproduire
+
+En-tête noir (`table-dark`). Une couleur de ligne par mention. La moyenne sous le tableau.
+
+![Notes du groupe : liste des stagiaires](img/notes.png)
+
+## Exercice 4 : les rendez-vous du Salon Nadia (boucles)
+
+Le salon prend des rendez-vous. Ici, tu pratiques toutes les boucles : `for`, `while`, `do-while`, `foreach`, avec `break` et `continue`.
+
+Un rendez-vous a un nom, un jour et une heure. Le salon ouvre de 9 h à 17 h, du lundi au samedi. Il ferme à 13 h pour la pause. Les rendez-vous vont dans `$_SESSION["rdv"]`.
+
+### Question 1 : Remplis la liste des heures (for)
+
+**Exercice** : Le formulaire propose les heures de 9 h à 17 h, sans 13 h.
+
+**Tu as** : `$jours = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];`
+
+**Étapes** :
+
+1. Crée le projet `salon`. Écris `ajouter.php` avec le nom et la liste des jours.
+2. Pour les heures, écris `for ($h = 9; $h <= 17; $h++)`.
+3. Si `$h === 13`, écris `continue;`. La boucle passe à l’heure suivante.
+4. Affiche `<option value="<?= $h ?>"><?= $h ?> h</option>`.
+
+**Résultat** : la liste montre 9 h, 10 h, 11 h, 12 h, 14 h, 15 h, 16 h, 17 h.
+
+### Question 2 : Refuse un créneau pris (foreach + break)
+
+**Exercice** : Deux clients ne peuvent pas avoir le même jour et la même heure.
+
+**Tu as** : `$pris = false;`
+
+**Étapes** :
+
+1. Parcours `$_SESSION["rdv"]` avec `foreach`.
+2. Si le jour et l’heure sont les mêmes, mets `$pris = true;`.
+3. Écris `break;` : inutile de chercher plus loin.
+4. Si `$pris` est vrai, écris l’erreur « Ce créneau est déjà pris. »
+
+**Résultat** : un 2e rendez-vous le lundi à 9 h est refusé.
+
+### Question 3 : Donne un code de réservation (do-while)
+
+**Exercice** : Chaque rendez-vous reçoit un code à 4 chiffres, jamais utilisé.
+
+**Tu as** : `rand(1000, 9999)` tire un nombre au hasard.
+
+**Étapes** :
+
+1. Écris `do { ... } while ($existe);`.
+2. Dans la boucle, tire un code. Mets `$existe = false;`.
+3. Avec un `foreach`, mets `$existe = true;` si un rendez-vous a déjà ce code.
+4. Garde le code et redirige vers `index.php?code=...`.
+
+**Résultat** : tu lis « Rendez-vous réservé. Code : 4821 ». `do-while` tire au moins une fois, puis recommence si besoin.
+
+### Question 4 : Dessine le planning (while + foreach)
+
+**Exercice** : Affiche un tableau : une ligne par heure, une colonne par jour.
+
+**Tu as** : une case libre est verte (`table-success`). Une case prise est rouge (`table-danger`) avec le nom du client.
+
+**Étapes** :
+
+1. Fais les lignes avec `$heure = 9; while ($heure <= 17) { ... $heure++; }`.
+2. Pour 13 h, écris `$heure++;` puis `continue;`.
+3. Dans chaque ligne, fais les cases avec `foreach ($jours as $jour)`.
+4. Dans chaque case, cherche le client avec un `foreach` et `break`. Affiche « Libre » ou son nom.
+
+**Résultat** : 8 lignes et 6 jours. Les cases prises sont rouges.
+
+**Panne** : à l’étape 2, enlève `$heure++;` avant `continue;`. Recharge la page. Elle tourne sans fin, puis PHP s’arrête après 30 secondes (`Maximum execution time`). `$heure` reste à 13 pour toujours. Remets `$heure++;`.
+
+### Question 5 : Affiche la liste des rendez-vous
+
+**Exercice** : Sous le planning, affiche tous les rendez-vous.
+
+**Tu as** : les colonnes Code, Client, Jour, Heure, Actions.
+
+**Étapes** :
+
+1. Parcours `$rdv` avec `foreach ($rdv as $id => $r)`.
+2. Ajoute un bouton **Déplacer** vers `modifier.php?id=...`.
+3. Ajoute un bouton **Annuler** vers `supprimer.php?id=...`.
+
+**Résultat** : chaque rendez-vous a son code et ses deux boutons.
+
+### Question 6 : Déplace et annule
+
+**Exercice** : Change le jour ou l’heure d’un rendez-vous. Annule un rendez-vous.
+
+**Tu as** : la boucle de la question 2.
+
+**Étapes** :
+
+1. Écris `modifier.php`. Affiche les jours et les heures. Le choix actuel est `selected`.
+2. Contrôle le créneau avec `foreach ($_SESSION["rdv"] as $autre_id => $r)`.
+3. Ignore le rendez-vous lui-même : `$autre_id != $id`.
+4. Écris `supprimer.php`.
+
+**Résultat** : tu déplaces Khadija au mardi 10 h. Sa case rouge change de place.
+
+### Affichage à reproduire
+
+Planning avec en-tête noir (`table-dark`) et texte centré (`text-center`). Cases libres vertes, cases prises rouges. Liste avec en-tête gris (`table-secondary`) et lignes serrées (`table-sm`).
+
+![Salon Nadia : planning et liste](img/salon.png)
+
+## Exercice 5 : l’annuaire du groupe (redirections, session, cookies)
+
+L’annuaire garde les stagiaires du groupe. Ici, tu pratiques les redirections, les messages dans la session et deux cookies.
+
+Un stagiaire a un nom, un email et un groupe. Les stagiaires vont dans `$_SESSION["stagiaires"]`.
+
+### Question 1 : Ajoute un stagiaire
+
+**Exercice** : Crée le projet `annuaire` et le formulaire d’ajout.
+
+**Tu as** : `filter_var($email, FILTER_VALIDATE_EMAIL)` donne `false` si l’email est faux.
+
+**Étapes** :
+
+1. Crée le projet `annuaire` avec `entete.php`, `pied.php` et `index.php`.
+2. Écris `ajouter.php` avec le nom, l’email et la liste des groupes.
+3. Refuse un email faux : « L’email n’est pas valide. »
+4. Sans erreur, ajoute le stagiaire et redirige vers `index.php`.
+
+**Résultat** : `aya@ofppt.ma` est accepté. `aya` est refusé.
+
+### Question 2 : Affiche un message une seule fois (session)
+
+**Exercice** : Après un ajout, la liste affiche « Aya Benali a été ajouté. » une seule fois.
+
+**Tu as** : le message va dans `$_SESSION["flash"]` avant la redirection.
+
+**Étapes** :
+
+1. Dans `ajouter.php`, écris `$_SESSION["flash"] = "$nom a été ajouté.";` avant `header`.
+2. Dans `index.php`, lis `$flash = $_SESSION["flash"] ?? "";`.
+3. Juste après, efface-le : `unset($_SESSION["flash"]);`.
+4. Affiche l’alerte bleu clair (`alert-info`) si `$flash` n’est pas vide.
+
+**Résultat** : le message s’affiche. Appuie sur F5 : il a disparu.
+
+Cette fois, l’URL ne porte pas le message. La session le garde d’une page à l’autre.
+
+### Question 3 : Ouvre une fiche ou reviens à la liste (redirection)
+
+**Exercice** : `fiche.php?id=0` montre un stagiaire. Un numéro faux renvoie à la liste.
+
+**Tu as** : le lien **Fiche** de chaque ligne.
+
+**Étapes** :
+
+1. Lis le numéro avec `$_GET["id"] ?? -1`.
+2. Si le stagiaire n’existe pas, mets `$_SESSION["flash"] = "Ce stagiaire n'existe pas.";`.
+3. Puis redirige vers `index.php` avec `header` et `exit()`.
+4. Sinon, affiche une carte Bootstrap avec le groupe, le nom et l’email.
+
+**Résultat** : `fiche.php?id=99` te renvoie à la liste avec « Ce stagiaire n’existe pas. »
+
+### Question 4 : Retiens la dernière fiche vue (cookie)
+
+**Exercice** : La liste rappelle le dernier stagiaire consulté.
+
+**Tu as** : un cookie `dernier` gardé 7 jours.
+
+**Étapes** :
+
+1. Dans `fiche.php`, écris `setcookie("dernier", $id, time() + 7 * 24 * 3600);`.
+2. Dans `index.php`, lis `$dernier = $_COOKIE["dernier"] ?? "";`.
+3. Si ce stagiaire existe, affiche « Dernière fiche vue : » et son nom en lien.
+
+**Résultat** : après la fiche de Mehdi, la liste affiche « Dernière fiche vue : Mehdi Lahlou ».
+
+### Question 5 : Choisis l’affichage (cookie + ternaire)
+
+**Exercice** : Deux boutons choisissent l’affichage : Tableau ou Cartes. Le choix reste 1 an.
+
+**Tu as** : la page `vue.php?choix=cartes`. Elle n’affiche rien.
+
+**Étapes** :
+
+1. Écris `vue.php` : si `choix` vaut `tableau` ou `cartes`, crée le cookie `vue`. Puis redirige vers `index.php`.
+2. Dans `index.php`, lis `$vue = $_COOKIE["vue"] ?? "tableau";`.
+3. Colore le bouton choisi : `<?= $vue === "cartes" ? "btn-dark" : "btn-outline-dark" ?>`.
+4. Avec `if / elseif / else`, affiche « Aucun stagiaire », les cartes ou le tableau.
+
+**Résultat** : clique **Cartes**. Ferme le navigateur et reviens : les cartes sont toujours là. Les stagiaires, eux, ont disparu.
+
+### Question 6 : Modifie et supprime
+
+**Exercice** : Termine le CRUD. Chaque action finit par une redirection et un message.
+
+**Tu as** : les messages « ... a été modifié. » et « ... a été supprimé. »
+
+**Étapes** :
+
+1. Écris `modifier.php`. Si le numéro est faux, redirige avec le message « Ce stagiaire n’existe pas. »
+2. Écris `supprimer.php`. Garde le nom avant `unset`, pour le message.
+3. Les deux pages finissent par `header("Location: index.php");` et `exit();`.
+
+**Résultat** : après une suppression, tu lis « Aya Benali a été supprimé. »
+
+**Panne** : dans `supprimer.php`, enlève `exit();` et ajoute `echo "fin";` sous `header`. Rien ne change à l’écran : la redirection part quand même. Mais le code après `header` a tourné. `exit()` l’arrête. Remets `exit();` et enlève le `echo`.
+
+### Affichage à reproduire
+
+Vue Tableau : en-tête bleu clair (`table-primary`), lignes qui changent de couleur sous la souris (`table-hover`). Vue Cartes : 3 cartes par ligne (`col-md-4`), en-tête bleu (`bg-primary text-white`).
+
+Vue Tableau :
+
+![Annuaire : vue Tableau](img/annuaire-tableau.png)
+
+Vue Cartes :
+
+![Annuaire : vue Cartes](img/annuaire-cartes.png)
+
+## Matrice de couverture (enseignant)
+
+Chaque exercice est une variante de CRUD type EFM : un tableau HTML avec les données et les boutons, à reproduire à l’identique.
+
+| Notion                                  | Ex1          | Ex2    | Ex3    | Ex4        | Ex5                |
+| --------------------------------------- | ------------ | ------ | ------ | ---------- | ------------------ |
+| Variables, `??`, cast `(int)` `(float)` | P2-P4        | Q2     | Q1     | Q1         | Q1                 |
+| Tableau simple (`$genres`, `$jours`)    |              | Q2     | Q1     | Q1         | Q1                 |
+| Tableau associatif dans `$_SESSION`     | P2-P5        | toutes | toutes | toutes     | toutes             |
+| `if` / `elseif` / `else`                | P3, P4       | Q2     | Q1, Q5 | Q2         | Q1, Q5             |
+| `if:` … `endif;` dans le HTML           | P2           | Q5     | Q4     |            | Q5                 |
+| Ternaire `? :`                          |              | Q6     |        | Q6         | Q5                 |
+| `match`                                 |              | Q2-Q5  |        |            |                    |
+| `switch`, `break`, `case` groupés       |              |        | Q2-Q4  |            |                    |
+| `foreach`                               | P2           | Q2, Q3 | Q2, Q5 | Q2, Q4, Q5 | Q5                 |
+| `for` + `continue`                      |              |        |        | Q1         |                    |
+| `while` + `continue`                    |              |        |        | Q4         |                    |
+| `do-while`                              |              |        |        | Q3         |                    |
+| `break` dans une boucle                 |              |        |        | Q2, Q4     |                    |
+| GET (`?id=`, `?message=`)               | P4, P5       | Q5, Q6 | Q4, Q6 | Q6         | Q3                 |
+| POST (formulaires)                      | P3, P4       | Q2     | Q1     | Q1         | Q1                 |
+| `header("Location")` + `exit()`         | P3-P6        | Q2     | Q1     | Q3         | Q3, Q6             |
+| Session                                 | P2-P5, bonus | toutes | toutes | toutes     | Q2 (message flash) |
+| Cookie (`setcookie`, `$_COOKIE`)        | P6           |        |        |            | Q4, Q5             |
+| Inscription et connexion                | bonus        |        |        |            |                    |
+
+**Pannes provoquées** :
+
+- session oubliée, `=` au lieu de `===` (Ex1) ;
+- `match` sans `default` (Ex2) ;
+- `switch` sans `break`, division par 0 (Ex3) ;
+- boucle sans fin (Ex4) ;
+- `exit()` oublié (Ex5).
+
+**Hors TP, comme demandé** : fonctions écrites par le stagiaire, variables d’environnement, 12-factor.
